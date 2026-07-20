@@ -1,0 +1,16 @@
+[Unit]
+Description=HouseWatcher - Swiss housing listing notifier
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=housingfinder
+WorkingDirectory=/opt/housingfinder
+EnvironmentFile=/opt/housingfinder/.env
+ExecStart=/opt/housingfinder/.venv/bin/python main.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
