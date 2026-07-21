@@ -1,0 +1,97 @@
+# HousingMonitor configuration.
+# Secrets are NOT stored here — they come from environment variables (.env).
+# Copy to config.yaml and adjust.
+
+search:
+  max_total_rent_chf: 1200
+  min_rooms: 1
+  max_rooms: 2
+  include_studios: true
+  include_shared_rooms: true
+
+  # Accommodation kinds that are acceptable.
+  accepted_types:
+    - studio
+    - apartment
+    - room_in_shared_flat
+    - shared_accommodation
+
+  epfl_radius_km: 10
+  max_commute_minutes: 35
+
+  move_in_date: "2026-09-01"
+  desired_move_out_date: "2026-12-31"
+  # Uncomment to *reject* anything ending before this date (default: only scored).
+  # required_min_move_out_date: "2026-12-31"
+
+  locations:
+    - Lausanne
+    - Ecublens
+    - Renens
+    - Chavannes-près-Renens
+    - Saint-Sulpice
+    - Prilly
+    - Crissier
+    - Morges
+
+  # Accept towns not listed above when they are inside epfl_radius_km.
+  accept_any_town_within_radius: true
+
+  # null = no preference; true/false makes it a mandatory filter.
+  furnished_required: null
+
+  # Listings scoring below this are stored but not sent to Telegram.
+  min_match_score_to_notify: 50
+
+scheduler:
+  interval_minutes: 10
+  provider_timeout_seconds: 120
+  max_concurrent_providers: 4
+  lock_stale_after_minutes: 30
+  run_on_startup: true
+
+telegram:
+  enabled: true
+  send_photos: true
+  poll_commands: true
+  admin_alert_cooldown_minutes: 60
+  # Extra chat IDs allowed to run commands. TELEGRAM_CHAT_ID is always allowed.
+  admin_chat_ids: []
+
+geo:
+  # Both optional and off by default: providers supply coordinates, and a
+  # built-in postcode table covers the EPFL area. No paid API is ever needed.
+  nominatim_enabled: false
+  nominatim_requests_per_minute: 30
+
+  # Free Swiss public-transport routing (transport.opendata.ch).
+  transport_api_enabled: false
+  transport_requests_per_minute: 20
+
+  # Heuristic used when routing is disabled.
+  commute_minutes_per_km: 3.0
+  commute_fixed_overhead_minutes: 8.0
+
+providers:
+  # Public JSON API. See docs/PROVIDERS.md.
+  flatfox:
+    enabled: true
+    requests_per_minute: 20
+    max_pages: 5
+    disable_after_consecutive_failures: 5
+
+  # Sitemap + schema.org JSON-LD on server-rendered detail pages.
+  immobilier_ch:
+    enabled: true
+    requests_per_minute: 10
+    max_pages: 1
+    disable_after_consecutive_failures: 5
+    # The national rents sitemap is ~16 MB, above the global cap.
+    max_response_bytes: 50331648
+    options:
+      # Detail pages fetched per cycle; keeps load on the site modest.
+      max_detail_pages: 25
+
+user_agent: "HousingMonitorBot/0.1 (+https://github.com/micelo/HousingFinder; personal housing search)"
+http_timeout_seconds: 20
+max_response_bytes: 8388608

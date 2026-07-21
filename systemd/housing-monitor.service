@@ -1,0 +1,24 @@
+[Unit]
+Description=HousingMonitor - Swiss housing search near EPFL with Telegram alerts
+Documentation=https://github.com/micelo/HousingFinder
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/housing-monitor
+# Credentials live in a root-owned 0600 file, never in the unit.
+EnvironmentFile=/opt/housing-monitor/.env
+
+ExecStart=/usr/bin/docker compose up -d --build --remove-orphans
+ExecStop=/usr/bin/docker compose down
+ExecReload=/usr/bin/docker compose restart
+
+TimeoutStartSec=600
+Restart=on-failure
+RestartSec=15
+
+[Install]
+WantedBy=multi-user.target

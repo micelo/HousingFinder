@@ -1,0 +1,44 @@
+# Alternative to the Docker unit: runs the daemon directly from a virtualenv.
+# Use this when you do not want Docker on the VPS.
+
+[Unit]
+Description=HousingMonitor (native) - Swiss housing search near EPFL
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=housing
+Group=housing
+WorkingDirectory=/opt/housing-monitor
+EnvironmentFile=/opt/housing-monitor/.env
+
+ExecStartPre=/opt/housing-monitor/.venv/bin/alembic upgrade head
+ExecStart=/opt/housing-monitor/.venv/bin/python -m app.main run
+
+Restart=always
+RestartSec=10
+# Give up restarting only if it fails 5 times within 5 minutes.
+StartLimitBurst=5
+StartLimitIntervalSec=300
+
+# Logs go to stdout and are collected by journald.
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=housing-monitor
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/housing-monitor
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target
